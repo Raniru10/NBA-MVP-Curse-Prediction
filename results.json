@@ -1,0 +1,183 @@
+{
+  "loso": {
+    "Uniform (random playoff team)": {
+      "seasons": 60,
+      "top1_accuracy": 0.09321428571428571,
+      "avg_p_champion": 0.09321428571428571,
+      "log_loss": 2.453689883682528,
+      "brier": 0.9067857142857143
+    },
+    "Best regular-season record": {
+      "seasons": 60,
+      "top1_accuracy": 0.48333333333333334,
+      "avg_p_champion": 0.48333333333333334,
+      "log_loss": null,
+      "brier": null
+    },
+    "Highest end-of-season Elo": {
+      "seasons": 60,
+      "top1_accuracy": 0.5166666666666667,
+      "avg_p_champion": 0.5166666666666667,
+      "log_loss": null,
+      "brier": null
+    },
+    "Logistic regression": {
+      "seasons": 60,
+      "top1_accuracy": 0.5,
+      "avg_p_champion": 0.34137330181728076,
+      "log_loss": 1.4340454304156653,
+      "brier": 0.6584321804513864
+    },
+    "Random forest": {
+      "seasons": 60,
+      "top1_accuracy": 0.48333333333333334,
+      "avg_p_champion": 0.35998867105896937,
+      "log_loss": 1.755603721839616,
+      "brier": 0.6378930788372307
+    },
+    "Conditional logit (Elo only)": {
+      "seasons": 60,
+      "top1_accuracy": 0.5166666666666667,
+      "avg_p_champion": 0.29117914900427533,
+      "log_loss": 1.6956543214960085,
+      "brier": 0.6998340882808946
+    },
+    "Conditional logit": {
+      "seasons": 60,
+      "top1_accuracy": 0.5,
+      "avg_p_champion": 0.35880161334890837,
+      "log_loss": 1.4542698832171579,
+      "brier": 0.6663158652569057
+    },
+    "Conditional logit + MVP": {
+      "seasons": 60,
+      "top1_accuracy": 0.4666666666666667,
+      "avg_p_champion": 0.3538311904793687,
+      "log_loss": 1.475037611260582,
+      "brier": 0.6787175918986772
+    }
+  },
+  "rolling": {
+    "Uniform (random playoff team)": {
+      "seasons": 40,
+      "top1_accuracy": 0.06708333333333334,
+      "avg_p_champion": 0.06708333333333334,
+      "log_loss": 2.7104942688295766,
+      "brier": 0.9329166666666666
+    },
+    "Best regular-season record": {
+      "seasons": 40,
+      "top1_accuracy": 0.4,
+      "avg_p_champion": 0.4,
+      "log_loss": null,
+      "brier": null
+    },
+    "Highest end-of-season Elo": {
+      "seasons": 40,
+      "top1_accuracy": 0.475,
+      "avg_p_champion": 0.475,
+      "log_loss": null,
+      "brier": null
+    },
+    "Logistic regression": {
+      "seasons": 40,
+      "top1_accuracy": 0.425,
+      "avg_p_champion": 0.2403710612013187,
+      "log_loss": 1.7114973734705305,
+      "brier": 0.7453397845576343
+    },
+    "Random forest": {
+      "seasons": 40,
+      "top1_accuracy": 0.4,
+      "avg_p_champion": 0.24606776184472282,
+      "log_loss": 2.2204447347260925,
+      "brier": 0.7409997544292333
+    },
+    "Conditional logit (Elo only)": {
+      "seasons": 40,
+      "top1_accuracy": 0.475,
+      "avg_p_champion": 0.22640305364269792,
+      "log_loss": 1.8448907220094626,
+      "brier": 0.7397461241269603
+    },
+    "Conditional logit": {
+      "seasons": 40,
+      "top1_accuracy": 0.425,
+      "avg_p_champion": 0.26765236479598875,
+      "log_loss": 1.7387054659476433,
+      "brier": 0.7479429514332252
+    },
+    "Conditional logit + MVP": {
+      "seasons": 40,
+      "top1_accuracy": 0.4,
+      "avg_p_champion": 0.2629334719878493,
+      "log_loss": 1.76051436500958,
+      "brier": 0.7585546753435894
+    }
+  },
+  "mvp": {
+    "p_title_mvp_team": 0.3898305084745763,
+    "n_mvp_team_seasons": 59,
+    "p_title_best_record_team": 0.4696969696969697,
+    "mvp_on_best_record_team": 0.6440677966101694,
+    "lr_stat": 0.002281392874891708,
+    "lr_pvalue": 0.9619043845382862,
+    "mvp_coef": 0.017848489324744136,
+    "mvp_odds_ratio": 1.0180087255153425,
+    "coef_table": {
+      "elo_end": {
+        "coef": -0.33012609043102037,
+        "ci_low": -1.517200084264558,
+        "ci_high": 0.6043208146550577
+      },
+      "point_diff": {
+        "coef": 0.4558182122240903,
+        "ci_low": -0.566918612513419,
+        "ci_high": 1.7600979616870844
+      },
+      "win_pct": {
+        "coef": 1.4666523098561264,
+        "ci_low": 0.36707771591738936,
+        "ci_high": 2.8142582334074606
+      },
+      "win_pct_last20": {
+        "coef": 0.06499759871948782,
+        "ci_low": -0.46173315920928937,
+        "ci_high": 0.6061685006018661
+      },
+      "opp_elo_avg": {
+        "coef": -0.025140754814311973,
+        "ci_low": -0.42045596538614616,
+        "ci_high": 0.37840781974333704
+      },
+      "prev_playoff_wins": {
+        "coef": 0.4162264526893279,
+        "ci_low": 0.12106328540639756,
+        "ci_high": 0.7648197027026707
+      },
+      "has_mvp": {
+        "coef": 0.017848489324744136,
+        "ci_low": -0.7971532957548184,
+        "ci_high": 0.8816740333938632
+      }
+    },
+    "mvp_odds_ratio_ci": [
+      0.4506098931348687,
+      2.4149390130588015
+    ],
+    "logloss_change_with_mvp_loso": {
+      "mean": 0.020767728043424246,
+      "ci95": [
+        0.013176153483046092,
+        0.02857629503548339
+      ]
+    },
+    "logloss_change_with_mvp_rolling": {
+      "mean": 0.021808899061936622,
+      "ci95": [
+        -0.005439680646676403,
+        0.05312242145565098
+      ]
+    }
+  }
+}

@@ -1,54 +1,99 @@
-NBA MVP Championship Prediction: A Machine Learning Analysis
-Project Overview
-This project explores the correlation between winning the NBA Regular Season MVP award and securing a Championship title in the same season. Using historical data of NBA Finals and MVP winners, I developed a machine learning pipeline to analyze and predict the likelihood of an MVP winner becoming a champion.
+# Who Wins the NBA Title? A Statistical Look at the "MVP Curse"
 
-The analysis focuses on identifying era-specific trends and player-specific physical attributes that historically align with championship success.
+**Question.** Teams with the regular-season MVP win the championship only 39% of the time. Is there an "MVP curse", or does having the MVP simply not matter once you account for how good the team is?
 
-Data Science Methodology
-1. Data Cleaning and Pre-processing
-The dataset underwent a rigorous cleaning process to ensure integrity. Missing values were handled, and the data was filtered to include relevant historical records. To ensure the model remains a valid predictive tool, Data Leakage was strictly avoided by utilizing only features that are known at the end of the regular season, prior to the start of the NBA Finals.
+**Answer.** There is no curse, and no bonus either. Once regular-season team strength is controlled for, the MVP indicator has an odds ratio of **1.02 (95% CI 0.45–2.41)**, likelihood-ratio test **p = 0.96**, and adding it makes out-of-sample predictions slightly *worse*. The MVP's team wins about as often as its record says it should.
 
-2. Feature Engineering
-Key features were engineered to provide the model with better context:
+![Model comparison](figures/model_comparison.png)
 
-Decade Analysis: Years were grouped into decades to capture stylistic changes in the NBA over time.
+## Data
 
-One-Hot Encoding: Categorical data, such as player positions, were transformed into binary features using One-Hot Encoding to allow for mathematical processing.
+| | |
+|---|---|
+| Source | [FiveThirtyEight NBA Elo](https://github.com/fivethirtyeight/data/tree/master/nba-elo): ~59,000 NBA games, 1947–2015 |
+| Unit of analysis | one row per **playoff team per season**: 747 team-seasons, 60 seasons (1956–2015) |
+| Target | `is_champion`, exactly one per season |
+| MVP | joined from a hand-collected MVP table (`data/mvp_raw.csv`) |
 
-Target Variable: A binary label was created to represent the "MVP Curse" (1 if the MVP's team won the championship, 0 otherwise).
+All features are computed from **regular-season games only**, so nothing from the playoffs leaks into the model:
 
-3. Machine Learning Model
-I utilized a Random Forest Classifier with the following configuration:
+| Feature | Meaning |
+|---|---|
+| `elo_end` | Elo rating after the last regular-season game |
+| `point_diff` | average margin of victory |
+| `win_pct`, `win_pct_last20` | season record, and record over the final 20 games |
+| `opp_elo_avg` | strength of schedule |
+| `prev_playoff_wins` | playoff wins in the previous season (experience) |
+| `has_mvp` | the regular-season MVP plays for this team |
 
-Estimators: 100 decision trees.
+Continuous features are **standardised within each season**, since league size, schedule length and scoring changed a lot over 60 years.
 
-Training Split: 80% training data, 20% testing data.
+**Data-quality notes.** The original MVP table had rows for 1951–1955, but the MVP award starts in 1955–56, so those rows are dropped. Its `MVP status` column is also shifted by one season (e.g. 2012 LeBron/Heat is marked "Not reached Final"), so it is not used; the outcome is recomputed from the game data.
 
-Class Weighting: Balanced to account for any historical skew in championship outcomes.
+## Method
 
-Model Evaluation and Results
-The performance of the model was evaluated using advanced metrics to ensure a deep understanding beyond simple accuracy:
+**Model.** A **conditional logit** (multinomial choice model) written from scratch in `src/model.py`. Within each season, the probability that team *i* is champion is
 
-Confusion Matrix: Utilized to identify the frequency of False Positives (over-optimism) vs. False Negatives (missed predictions).
+$$P(i \mid s) = \frac{\exp(x_i^\top\beta)}{\sum_{j \in s}\exp(x_j^\top\beta)}$$
 
-Precision and Recall: Calculated to assess the model's reliability in identifying true championship contenders.
+This fits the structure of the problem: exactly one champion per season, and the probabilities in a season sum to 1. It is fitted by L-BFGS with an analytic gradient and L2 penalty (λ = 1, fixed in advance, not tuned on the test data).
 
-Feature Importance: An analysis was conducted to determine which attributes (e.g., player height, position, or era) had the most significant impact on the model's decisions.
+**Comparisons.** Uniform guess, best record, highest Elo, scikit-learn logistic regression and random forest (probabilities renormalised within season), and Elo-only conditional logit.
 
-Technical Stack
-Language: Python
+**Validation.** With only 60 champions, a random 80/20 split is too noisy and lets seasons leak across folds. Two schemes are used instead:
+- **Leave-one-season-out** (60 folds)
+- **Rolling origin**: predict 1976–2015, each season trained only on earlier seasons
 
-Data Manipulation: Pandas
+**Metrics.** Top-1 accuracy (with random tie-breaking), and **log loss on the actual champion**, which rewards well-calibrated probabilities rather than just picking the favourite.
 
-Machine Learning: Scikit-learn
+## Results
 
-Visualization: Matplotlib, Seaborn
+| Leave-one-season-out | Top-1 accuracy | Log loss |
+|---|---|---|
+| Uniform (random playoff team) | 9% | 2.45 |
+| Best regular-season record | 48% | n/a |
+| Highest end-of-season Elo | 52% | n/a |
+| Random forest | 48% | 1.76 |
+| Conditional logit (Elo only) | 52% | 1.70 |
+| Logistic regression | 50% | 1.43 |
+| **Conditional logit** | **50%** | **1.45** |
+| Conditional logit + MVP | 47% | 1.48 |
 
-Usage
-To replicate the findings:
+1. **Picking the favourite is hard to beat.** Top-1 accuracy tops out at about 50% for every sensible method. The value of the multivariate model is in the **probabilities**: log loss falls 41% vs. a uniform guess and **15% vs. Elo alone**.
+2. **The random forest overfits.** With 747 rows and 60 positives it is the worst-calibrated model.
+3. **Win percentage and playoff experience carry the signal**, conditional on the rest; Elo and point differential are strongly collinear with win percentage, hence their wide intervals.
+4. **The MVP adds nothing.** MVPs are on the best-record team 64% of the time, which fully explains why their teams often win.
 
-Ensure NBA Finals and MVP.csv is in the project directory.
+![Coefficients](figures/coefficients.png)
 
-Install dependencies: pip install pandas scikit-learn matplotlib seaborn.
+| MVP test | Value |
+|---|---|
+| Odds ratio, `has_mvp`, controlling for team strength | 1.02 (95% season-block bootstrap CI 0.45–2.41) |
+| Likelihood-ratio test, χ²(1) | 0.00, p = 0.96 |
+| Change in out-of-sample log loss from adding MVP (LOSO) | +0.021 (95% CI +0.013 to +0.029), i.e. worse |
 
-Run the analysis: python main.py.
+The model is reasonably calibrated: across probability bins, predicted and observed title rates line up closely (e.g. teams given ~65% win ~63% of the time).
+
+![Calibration](figures/calibration.png)
+
+## Limitations
+
+- 60 champions is a small sample; intervals are wide and stated throughout.
+- Injuries, trades and playoff matchups are not modelled.
+- Data ends in 2015 (last season in the FiveThirtyEight file).
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python src/build_dataset.py   # downloads the game data (18 MB) and builds data/team_seasons.csv
+python src/run_analysis.py    # models, tests, figures and results.json (~4 min, mostly the bootstrap)
+```
+
+```
+src/build_dataset.py   feature engineering from game-level data
+src/model.py           conditional logit (from scratch, NumPy/SciPy)
+src/run_analysis.py    evaluation, MVP test, figures
+data/team_seasons.csv  final modelling dataset
+results.json           every number in this README
+```
